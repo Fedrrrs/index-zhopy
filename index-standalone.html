@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Индекс Жопы™ — Калькулятор финансовой нагрузки</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding: 30px 20px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 1.05em;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1em;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .toggle-mode {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #667eea;
+            background: white;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .toggle-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .toggle-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .result-card.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-index {
+            font-size: 5em;
+            font-weight: 900;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .result-category {
+            font-size: 2em;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .result-description {
+            font-size: 1.2em;
+            line-height: 1.6;
+            opacity: 0.95;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .chart-container h3 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .breakdown-list {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .breakdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .stats-box {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+
+        .stats-box div {
+            font-size: 1.1em;
+            margin: 8px 0;
+        }
+
+        .stats-box strong {
+            font-size: 1.2em;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .chart-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .chart-bar-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-bar-label {
+            min-width: 150px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .chart-bar-container {
+            flex: 1;
+            height: 30px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .chart-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .chart-bar-value {
+            min-width: 100px;
+            text-align: right;
+            font-size: 0.9em;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .card {
+                padding: 25px;
+            }
+
+            .result-index {
+                font-size: 3.5em;
+            }
+
+            .categories-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-bar-label {
+                min-width: 100px;
+                font-size: 0.8em;
+            }
+
+            .chart-bar-value {
+                min-width: 80px;
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Индекс Жопы™</h1>
+            <p>Узнайте, насколько сильно базовые расходы давят на ваш бюджет</p>
+        </div>
+
+        <div class="card">
+            <div class="input-group">
+                <label>💰 Ваш ежемесячный чистый доход (на руки)</label>
+                <input type="number" id="income" placeholder="Например, 80000">
+            </div>
+
+            <div class="toggle-mode">
+                <button class="toggle-btn active" id="simpleBtn">Одной суммой</button>
+                <button class="toggle-btn" id="detailedBtn">По категориям</button>
+            </div>
+
+            <div id="simpleMode">
+                <div class="input-group">
+                    <label>📊 Общая сумма обязательных расходов</label>
+                    <input type="number" id="totalExpenses" placeholder="Например, 45000">
+                </div>
+            </div>
+
+            <div id="detailedMode" class="hidden">
+                <div class="categories-grid">
+                    <div class="input-group">
+                        <label>🏠 Жильё (аренда/ипотека)</label>
+                        <input type="number" class="category-input" data-category="housing" placeholder="0">
+                    </div>
+                    <div class="input-group">
+                        <label>💡 Коммунальные услуги</label>
+                        <input type="number" class="category-input" data-category="utilities" placeholder="0">
+                    </div>
+                    <div class="input-group">
+                        <label>🍽️ Еда и продукты</label>
+                        <input type="number" class="category-input" data-category="food" placeholder="0">
+                    </div>
+                    <div class="input-group">
+                        <label>🚗 Транспорт</label>
+                        <input type="number" class="category-input" data-category="transport" placeholder="0">
+                    </div>
+                    <div class="input-group">
+                        <label>⚕️ Медицина и здоровье</label>
+                        <input type="number" class="category-input" data-category="medical" placeholder="0">
+                    </div>
+                    <div class="input-group">
+                        <label>💳 Другие обязательные</label>
+                        <input type="number" class="category-input" data-category="other" placeholder="0">
+                    </div>
+                </div>
+            </div>
+
+            <button class="calculate-btn" id="calculateBtn">🧮 Рассчитать Индекс Жопы™</button>
+        </div>
+
+        <div class="result-card" id="resultCard">
+            <div class="result-category" id="resultCategory"></div>
+            <div class="result-index" id="resultIndex"></div>
+            <div class="result-description" id="resultDescription"></div>
+
+            <div id="breakdownSection" class="hidden">
+                <div class="breakdown-list" id="breakdownList"></div>
+                <div class="chart-container">
+                    <h3>Визуализация расходов</h3>
+                    <div class="chart-bars" id="chartBars"></div>
+                </div>
+            </div>
+
+            <div class="stats-box">
+                <strong>Ваша статистика:</strong>
+                <div>Доход: <span id="statIncome"></span> ₽</div>
+                <div>Расходы: <span id="statExpenses"></span> ₽</div>
+                <div>Остаётся: <span id="statRemaining"></span> ₽</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const scales = [
+            { min: 0, max: 20, name: 'Рай на земле', emoji: '🌴', description: 'Вы тратите меньше пятой части дохода на базовую жизнь. Живёте, кайфуете, можете позволить себе внезапно купить тостер за 40к просто потому что красивый.' },
+            { min: 20, max: 35, name: 'Живём хорошо', emoji: '😎', description: 'Базовые расходы есть, но не душат. Можно копить, инвестировать, иногда тратить без боли. Это зона «всё под контролём».' },
+            { min: 35, max: 50, name: 'Нормально, но напряжённо', emoji: '😐', description: 'Жизнь ок, но уже приходится думать: «А может, в следующем месяце без отпусков?» Это уровень лёгкого экономического зуда.' },
+            { min: 50, max: 70, name: 'Порог тревожности', emoji: '😰', description: 'Деньги есть, но жить становится тяжело. В этой зоне уже чувствуешь каждую коммуналку и обидно переплачивать за доставку.' },
+            { min: 70, max: 90, name: 'Жопа в чистом виде', emoji: '😱', description: 'Это режим «выжить до зарплаты». Любой форс-мажор превращается в кризис. Экономика семьи на адреналине.' },
+            { min: 90, max: 100, name: 'Абсолютный мрак', emoji: '💀', description: 'Работаешь только чтобы оплатить работу жизни. Ничего не остаётся. Ноль эмоций, ноль сбережений, ноль кайфа.' },
+            { min: 100, max: Infinity, name: 'Сверхжопа', emoji: '🔥', description: 'Вы тратите больше, чем зарабатываете. Это уровень «кредитная ловушка», «мама, забери меня» и «я уезжаю в деревню растить розмарин».' }
+        ];
+
+        const categoryNames = {
+            housing: '🏠 Жильё',
+            utilities: '💡 Коммунальные услуги',
+            food: '🍽️ Еда и продукты',
+            transport: '🚗 Транспорт',
+            medical: '⚕️ Медицина',
+            other: '💳 Другие расходы'
+        };
+
+        let currentMode = 'simple';
+
+        // Toggle mode
+        document.getElementById('simpleBtn').addEventListener('click', () => {
+            currentMode = 'simple';
+            document.getElementById('simpleBtn').classList.add('active');
+            document.getElementById('detailedBtn').classList.remove('active');
+            document.getElementById('simpleMode').classList.remove('hidden');
+            document.getElementById('detailedMode').classList.add('hidden');
+        });
+
+        document.getElementById('detailedBtn').addEventListener('click', () => {
+            currentMode = 'detailed';
+            document.getElementById('detailedBtn').classList.add('active');
+            document.getElementById('simpleBtn').classList.remove('active');
+            document.getElementById('detailedMode').classList.remove('hidden');
+            document.getElementById('simpleMode').classList.add('hidden');
+        });
+
+        // Calculate
+        document.getElementById('calculateBtn').addEventListener('click', () => {
+            const income = parseFloat(document.getElementById('income').value) || 0;
+            
+            if (income === 0) {
+                alert('Пожалуйста, введите ваш доход');
+                return;
+            }
+
+            let expenses = 0;
+            let breakdown = [];
+
+            if (currentMode === 'simple') {
+                expenses = parseFloat(document.getElementById('totalExpenses').value) || 0;
+            } else {
+                const categoryInputs = document.querySelectorAll('.category-input');
+                categoryInputs.forEach(input => {
+                    const amount = parseFloat(input.value) || 0;
+                    const category = input.dataset.category;
+                    if (amount > 0) {
+                        breakdown.push({
+                            name: categoryNames[category],
+                            amount: amount,
+                            percentage: (amount / income * 100).toFixed(1)
+                        });
+                    }
+                    expenses += amount;
+                });
+            }
+
+            const index = (expenses / income * 100).toFixed(1);
+            const scale = scales.find(s => index >= s.min && index < s.max);
+
+            // Display results
+            document.getElementById('resultCategory').textContent = `${scale.emoji} ${scale.name}`;
+            document.getElementById('resultIndex').textContent = `${index}%`;
+            document.getElementById('resultDescription').textContent = scale.description;
+            
+            document.getElementById('statIncome').textContent = income.toLocaleString('ru-RU');
+            document.getElementById('statExpenses').textContent = expenses.toLocaleString('ru-RU');
+            document.getElementById('statRemaining').textContent = (income - expenses).toLocaleString('ru-RU');
+
+            // Show breakdown if detailed mode
+            if (currentMode === 'detailed' && breakdown.length > 0) {
+                document.getElementById('breakdownSection').classList.remove('hidden');
+                
+                // Breakdown list
+                const breakdownList = document.getElementById('breakdownList');
+                breakdownList.innerHTML = '<h4 style="margin-bottom: 15px; font-size: 1.2em;">Структура расходов:</h4>';
+                breakdown.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'breakdown-item';
+                    div.innerHTML = `
+                        <span>${item.name}</span>
+                        <span>${item.amount.toLocaleString('ru-RU')} ₽ (${item.percentage}%)</span>
+                    `;
+                    breakdownList.appendChild(div);
+                });
+
+                // Chart bars
+                const chartBars = document.getElementById('chartBars');
+                chartBars.innerHTML = '';
+                const maxAmount = Math.max(...breakdown.map(b => b.amount));
+                
+                breakdown.forEach(item => {
+                    const barItem = document.createElement('div');
+                    barItem.className = 'chart-bar-item';
+                    const widthPercent = (item.amount / maxAmount * 100);
+                    barItem.innerHTML = `
+                        <div class="chart-bar-label">${item.name}</div>
+                        <div class="chart-bar-container">
+                            <div class="chart-bar-fill" style="width: ${widthPercent}%">${item.percentage}%</div>
+                        </div>
+                        <div class="chart-bar-value">${item.amount.toLocaleString('ru-RU')} ₽</div>
+                    `;
+                    chartBars.appendChild(barItem);
+                });
+            } else {
+                document.getElementById('breakdownSection').classList.add('hidden');
+            }
+
+            document.getElementById('resultCard').classList.add('show');
+            document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+    </script>
+</body>
+</html>
